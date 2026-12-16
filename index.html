@@ -22,7 +22,7 @@ dialog{width:min(380px,94vw)}dialog label{display:block;margin-bottom:8px}dialog
 <nav id="nav" hidden></nav><main id="app"></main><div id="rec"></div><dialog id="dlg"></dialog><div id="msg"></div>
 <script>
 // Pega aquí la URL /exec de tu aplicación web de Apps Script
-const API = 'https://script.google.com/macros/s/AKfycbzIf0Q7IpL_9ouepaJXclw3lFqlmXZHsIjmE37gY01jnuL1fZxHIW__rgKFc3_6Jauw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbzRagOZxQlnIwbHBpvr7P67OV6e0UuKLQrxdxnaw1TDXCUt-HaURAKjj1jG2RxIul8-/exec';
 let D, token = '', view = 'dash', cart = [], pres = 'Unidad', q = '', from, to;
 try { token = sessionStorage.getItem('bp') || ''; } catch (e) {}
 const $ = s => document.querySelector(s);
@@ -53,12 +53,14 @@ function login() {
   <p><input id="lu" placeholder="Usuario"></p><p><input id="lp" type="password" placeholder="Clave" onkeydown="if(event.key==='Enter')enter()"></p>${B('Ingresar', 'enter()', 'g')}</div>`;
 }
 async function enter() {
+  if (API.includes('PEGA_AQUI')) return toast('Falta pegar la URL /exec en la constante API');
   try {
-    token = (await api('login', { usuario: $('#lu').value.trim(), clave: $('#lp').value })).token;
+    token = (await api('login', { usuario: $('#lu').value.trim().toLowerCase(), clave: $('#lp').value })).token;
     try { sessionStorage.setItem('bp', token); } catch (x) {}
     await load();
-  } catch (x) { toast(x.message); }
+  } catch (x) { toast(x.message === 'Failed to fetch' ? 'Sin conexión con Apps Script: revisa la URL /exec y que el acceso sea "Cualquier persona"' : x.message); }
 }
+function myPass() { form('Cambiar mi clave', [['actual', 'Clave actual', 'password'], ['nueva', 'Clave nueva (6+)', 'password']], {}, o => act('clave', o)); }
 
 /* Formulario genérico: campos [clave, etiqueta, tipo | opciones] */
 function form(title, fields, val, save) {
@@ -168,7 +170,7 @@ const V = {
 };
 function render() {
   $('#nav').hidden = false;
-  $('#nav').innerHTML = '<b>🍺 BeerPOS</b>' + Object.entries(V).filter(([, v]) => D.me.admin || !v[2]).map(([k, v]) => B(v[0], `view='${k}';render()`, view === k ? 'on' : '')).join('') + B('↻ Actualizar', 'load().catch(x=>toast(x.message))') + B('Salir', 'logout()');
+  $('#nav').innerHTML = '<b>🍺 BeerPOS</b>' + Object.entries(V).filter(([, v]) => D.me.admin || !v[2]).map(([k, v]) => B(v[0], `view='${k}';render()`, view === k ? 'on' : '')).join('') + B('↻ Actualizar', 'load().catch(x=>toast(x.message))') + B('Mi clave', 'myPass()') + B('Salir', 'logout()');
   if (!D.me.admin && V[view][2]) view = 'pos';
   $('#app').innerHTML = `<h2>${V[view][0]}</h2>` + V[view][1]();
   if (view === 'pos' && D.caja) { grid(); ticket(); }
