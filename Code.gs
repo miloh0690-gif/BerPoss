@@ -61,6 +61,23 @@ function restablecerAdmin() {
   CacheService.getScriptCache().remove('f_admin');
   Logger.log('Listo. Ingresa con usuario: admin y la clave nueva.');
 }
+/** Genera una clave aleatoria y crea o restablece el acceso admin.
+ * Ejecutar manualmente desde Apps Script. La clave aparece solo en el registro de ejecución.
+ * No guarda la clave en este archivo ni en la hoja.
+ */
+function generarAccesoAdmin() {
+  const clave = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  const u = rows('Usuarios').find(x => String(x.Usuario).trim().toLowerCase() === 'admin');
+  const o = Object.assign(
+    u || { ID: uid(), Nombre: 'Administrador', Usuario: 'admin' },
+    { Clave: hash(clave), Rol: 'Administrador', Activo: 'SI' }
+  );
+  if (u) put('Usuarios', o);
+  else add('Usuarios', o);
+  CacheService.getScriptCache().remove('f_admin');
+  Logger.log('Acceso BeerPOS generado. Usuario: admin  Clave temporal: ' + clave);
+}
+
 function respaldo() {
   const ss = SpreadsheetApp.getActive();
   DriveApp.getFileById(ss.getId()).makeCopy('Respaldo BeerPOS ' + now().slice(0, 10));
