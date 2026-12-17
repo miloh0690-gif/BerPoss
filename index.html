@@ -24,7 +24,7 @@ dialog{width:min(380px,94vw)}dialog label{display:block;margin-bottom:8px}dialog
 // Pega aquí la URL /exec de tu aplicación web de Apps Script
 // Modo temporal de prueba sin pedir usuario ni contraseña.
 const MODO_PRUEBA_SIN_LOGIN = true;
-const API = 'https://script.google.com/macros/s/AKfycbzOOtbrAsEOsCmxH8VjdZtHSP1u29VejMBVij-xVd6ZEWrVNwBoHU_J7g7CR45_1GTG/exec';
+const API = 'https://script.google.com/macros/s/AKfycbzWEuPBanJJUvbVlcYUQDsuFrVB8Qa1Faf1jN8ZHHdJTIbw1rl3cyxyMKE8fRDbuN3h/exec';
 let D, token = '', view = 'dash', cart = [], pres = 'Unidad', q = '', from, to;
 try { token = sessionStorage.getItem('bp') || ''; } catch (e) {}
 if (MODO_PRUEBA_SIN_LOGIN) { token = ''; try { sessionStorage.removeItem('bp'); } catch (e) {} }
