@@ -1,4 +1,6 @@
 // BeerPOS - backend. Pegar en Extensiones > Apps Script de una hoja de Google.
+// Modo temporal para pruebas con datos ficticios. Poner en false para exigir inicio de sesión.
+const MODO_PRUEBA_SIN_LOGIN = true;
 const T = {
   Productos: 'ID,Nombre,Categoria,UnidadesPorCaja,Costo,PrecioUnidad,PrecioCaja,Stock,Minimo,Imagen,Activo',
   Ventas: 'ID,Fecha,Cliente,Factura,NIT,RazonSocial,Subtotal,Descuento,Total,Pago,Usuario,Caja,Estado',
@@ -105,6 +107,13 @@ const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType
 function run(a, d, t) {
   const cache = CacheService.getScriptCache();
   if (a === 'login') {
+    if (MODO_PRUEBA_SIN_LOGIN) {
+      const adminUser = rows('Usuarios').find(x => String(x.Usuario).trim().toLowerCase() === 'admin' && x.Activo === 'SI' && x.Rol === 'Administrador');
+      if (!adminUser) throw Error('No hay administrador activo. Ejecuta setup() una vez desde Apps Script.');
+      const token = Utilities.getUuid();
+      cache.put(token, String(adminUser.ID), 21600);
+      return { token };
+    }
     const usuario = String(d.usuario || '').trim().toLowerCase();
     const key = 'f_' + usuario;
     const fails = Number(cache.get(key) || 0);
